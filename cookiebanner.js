@@ -16,3 +16,41 @@
   window.pdCookieInstellingen=function(){var b=document.getElementById('pd-cookies');if(b)b.remove();toon();};
   if(!keuze()){if(document.body)toon();else document.addEventListener('DOMContentLoaded',toon);}
 })();
+
+/* Metingen Salon Purple Dream (29 november 2026). Telt kliks op boeken, WhatsApp, cadeaubon en betalen, en de Rustcheck en formulieren. Alleen als Google Analytics er is; zonder toestemming stuurt Google geen cookies mee. */
+(function(){
+  function stuur(naam,extra){
+    var d=extra||{};d.pagina=location.pathname;
+    try{if(window.gtag)gtag('event',naam,d);}catch(e){}
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;
+    var h=a.getAttribute('href')||'',t=(a.textContent||'').replace(/\s+/g,' ').trim().slice(0,60);
+    if(/salonround\.com|\/a\/bookings/i.test(h)){
+      if(/gift|cadeau|voucher/i.test(h))stuur('cadeaubon_klik',{knop:t});else stuur('boeken_klik',{knop:t});
+    }
+    else if(/whatsapp\.com\/channel/i.test(h))stuur('whatsapp_kanaal_klik',{knop:t});
+    else if(/wa\.me|api\.whatsapp\.com/i.test(h))stuur('whatsapp_klik',{knop:t});
+    else if(/buy\.stripe\.com/i.test(h))stuur('betalen_klik',{knop:t});
+    else if(/cadeaubon/i.test(h)&&!/cadeaubon(\.html)?$/.test(location.pathname))stuur('cadeaubon_klik',{knop:t});
+  },true);
+  document.addEventListener('submit',function(e){
+    var f=e.target;if(!f||!f.tagName||f.tagName!=='FORM')return;
+    if(f.id==='rcform')stuur('rustcheck_mail');
+    else if(f.id==='contactform')stuur('contact_formulier');
+    else if(f.classList.contains('welkomform'))stuur('welkom_aanmelding');
+    else if(f.classList.contains('nbform'))stuur(f.name==='winterglow'?'winterglow_interesse':'nieuwsbrief_aanmelding');
+  },true);
+  /* Rustcheck: tellen wanneer iemand haar uitkomst ziet (het mailblok onder de uitkomst wordt dan zichtbaar) */
+  function haakRustcheck(){
+    var blok=document.getElementById('rcmailblok');if(!blok||!window.MutationObserver)return;
+    var geteld=false;
+    new MutationObserver(function(){
+      if(blok.hidden){geteld=false;return;}
+      if(geteld)return;geteld=true;
+      var f=document.getElementById('rcform'),b=f&&f.querySelector('[name="behandeling"]');
+      stuur('rustcheck_uitslag',{behandeling:b?b.value:''});
+    }).observe(blok,{attributes:true,attributeFilter:['hidden']});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',haakRustcheck);else haakRustcheck();
+})();
