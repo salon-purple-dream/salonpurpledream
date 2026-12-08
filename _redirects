@@ -5,8 +5,8 @@
 /tips-inspiratie  /blog  301
 /tips-en-inspiratie  /blog  301
 /over  /over-mij  301
-/a/bookings  /  301
-/a/bookings/*  /  301
+/a/bookings  https://salon-purple-dream.salonround.com/a/bookings/services?n&location=standaardlocatie  302
+/a/bookings/*  https://salon-purple-dream.salonround.com/a/bookings/services?n&location=standaardlocatie  302
 /a/gift-cards  /cadeaubon  301
 /a/gift-cards/*  /cadeaubon  301
 /a/webstore  /cadeaubon  301
