@@ -53,4 +53,23 @@
     }).observe(blok,{attributes:true,attributeFilter:['hidden']});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',haakRustcheck);else haakRustcheck();
+  /* Nieuwsbalk bovenaan elke pagina (15 december 2026). Eén bericht per periode; na de einddatum verdwijnt de balk vanzelf. Nieuw bericht: voeg een regel toe aan BERICHTEN. */
+  var BERICHTEN=[
+    {tot:'2026-12-25',tekst:'Nog een cadeau voor de kerst? Geef rust met een cadeaubon, ook digitaal.',link:'/cadeaubon',knop:'Bekijk de cadeaubon'}
+  ];
+  function nieuwsbalk(){
+    if(document.getElementById('pd-nieuws'))return;
+    var nu=new Date(),b=null;
+    for(var i=0;i<BERICHTEN.length;i++){if(nu<new Date(BERICHTEN[i].tot+'T00:00:00')){b=BERICHTEN[i];break;}}
+    if(!b)return;
+    var pad=location.pathname.replace(/\.html$/,'').replace(/\/$/,'');
+    if(pad===b.link)return;
+    var css=document.createElement('style');
+    css.textContent='#pd-nieuws{background:#3d2547;color:#fefbf4;text-align:center;padding:9px 16px;font-family:"Jost","Avenir Next",Arial,sans-serif;font-size:14px;line-height:1.45;border-bottom:1px solid rgba(184,151,90,.6)}#pd-nieuws a{color:#e2c98f;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;margin-left:6px}#pd-nieuws a:hover{color:#fefbf4}';
+    document.head.appendChild(css);
+    var d=document.createElement('div');d.id='pd-nieuws';d.setAttribute('role','note');
+    d.innerHTML='<span>'+b.tekst+'</span><a href="'+b.link+'">'+b.knop+'</a>';
+    document.body.insertBefore(d,document.body.firstChild);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',nieuwsbalk);else nieuwsbalk();
 })();
