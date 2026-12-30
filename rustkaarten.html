@@ -439,7 +439,7 @@ nav .inner { max-width: 460px; margin: 0 auto; display: grid; grid-template-colu
       <p class="kicker" style="color:var(--gold)">Adventskalender</p>
       <h1>24 deurtjes vol rust</h1>
       <p>Van 1 tot en met 24 december gaat er elke dag een deurtje open. Achter de meeste zit een kaart met een klein ritueel, en af en toe een verrassing van de salon.</p>
-      <p>Het eerste deurtje is voor iedereen gratis. Kom je bij mij in de salon? Dan krijg je de hele kalender van mij cadeau. Vraag me naar jouw kerstcode, daarmee open je alle deurtjes.</p>
+      <p>Het eerste deurtje is voor iedereen gratis. Als rustlid open je alle deurtjes.</p>
     </div>
     <div class="card">
       <p class="small" id="advNote"></p>
@@ -614,7 +614,7 @@ nav .inner { max-width: 460px; margin: 0 auto; display: grid; grid-template-colu
         <div class="msg"><strong>Meer rustmemory</strong><p>Een groot bord, symbolen, kleur en gevoel, lachmemory en een feestelijke versie voor Sint en kerst.</p></div>
         <div class="msg"><strong>Terugkijken in de rustkalender</strong><p>Lees alle ochtendkaarten en avondkaarten van de maand terug.</p></div>
         <div class="msg"><strong>Rustwandeling XL</strong><p>Drie kwartier naar buiten, met tien kaartjes om onderweg om te draaien.</p></div>
-        <div class="msg"><strong>Adventskalender</strong><p>24 deurtjes in december, met rituelen en verrassingen van de salon. Klant van de salon? Dan krijg je hem van mij cadeau met je kerstcode.</p></div>
+        <div class="msg"><strong>Adventskalender</strong><p>24 deurtjes in december, met rituelen en verrassingen van de salon.</p></div>
         <div class="msg"><strong>Mini hoofdmassage voor thuis</strong><p>Zes stappen met tekeningetjes om je eigen hoofd en nek te masseren.</p></div>
         <div class="msg"><strong>Mijn rustboekje</strong><p>Bewaar je kaarten met je eigen gedachten erbij.</p></div>
         <div class="msg"><strong>Zo vaak trekken als je wilt</strong><p>Niet alleen een kaart per dag.</p></div>
@@ -698,6 +698,8 @@ const SALON_DAGEN = 30;
 // Kerstcadeau voor klanten: met deze code ben je rustlid tot en met 31 januari 2027.
 const KERST_HASH = "63824216d51f9183d1b6652eb01c711a2b02a546886322e7af89c9c2948699c6";
 const KERST_TOT = new Date(2027, 0, 31, 23, 59).getTime();
+// Vanaf dit moment kan niemand de kerstcode meer invullen. Wie hem al gebruikte, houdt toegang tot KERST_TOT.
+const KERST_STOP = new Date(2027, 0, 1).getTime();
 // Link naar de cadeaukaart in je webshop
 const CADEAULINK = "https://buy.stripe.com/00wbIT1Pk7y5fuP6Bme3e00";
 // Link naar de app zelf, voor als iemand een kaart doorstuurt
@@ -1429,8 +1431,8 @@ $("codeForm").addEventListener("submit", async e => {
       setTimeout(() => go("leggingen"), 1600);
     } else if (h === KERST_HASH) {
       if (load("pd-member", false) === true) { m.textContent = "Je bent al rustlid. Fijne feestdagen 💜"; return; }
-      if (Date.now() > KERST_TOT) { m.textContent = "Deze kerstcode is helaas verlopen. Stuur Celina gerust een berichtje."; return; }
       const cur = memberUntil();
+      if (Date.now() >= KERST_STOP) { m.textContent = cur ? `Je bent al rustlid tot en met ${niceDate(new Date(cur))} 💜` : "De kerstcode was een cadeautje voor december en is nu verlopen. Je kunt wel rustlid worden, dan staat alles een jaar voor je open."; return; }
       save("pd-member", { until: Math.max(cur || 0, KERST_TOT) }); member = true;
       m.textContent = "Fijne feestdagen! Je bent nu rustlid tot en met 31 januari 💜";
       applyMember();
@@ -1816,7 +1818,7 @@ function openDoor(day, quiet) {
   $("advJoin").classList.add("hidden");
   document.querySelectorAll(".door").forEach(b => b.classList.toggle("sel", +b.dataset.d === day));
   if (st === "future") { $("advLock").textContent = `Nog even geduld. Dit deurtje gaat open op ${day} december.`; }
-  else if (st === "member") { $("advLock").textContent = "Dit deurtje is voor rustleden. Ben je klant van de salon? Vraag dan naar je kerstcode, daarmee open je alle deurtjes gratis."; $("advJoin").classList.remove("hidden"); }
+  else if (st === "member") { $("advLock").textContent = "Dit deurtje is voor rustleden."; $("advJoin").classList.remove("hidden"); }
   else {
     const opened = load("pd-advent", []);
     if (!opened.includes(day)) { opened.push(day); save("pd-advent", opened); }
@@ -1918,7 +1920,7 @@ function renderSounds() {
   const body = $("sndBody");
   if (!member) {
     body.innerHTML = `<div class="sndgrid">${SOUNDS.map(([k, l, i]) => `<div class="snd" aria-hidden="true"><span class="ico">${i}</span>${l}<span class="st">Voor rustleden</span></div>`).join("")}</div>
-      <p>De rustgeluiden zijn voor rustleden. Ben je klant van de salon? Vraag dan naar je kerstcode, daarmee krijg je ze gratis.</p>
+      <p>De rustgeluiden zijn voor rustleden.</p>
       <button class="btn" type="button" id="sndJoin">Word rustlid</button>`;
     $("sndJoin").addEventListener("click", () => go("lid"));
     return;
@@ -1989,7 +1991,7 @@ function renderMassage() {
     body.innerHTML = `<p class="kicker">Dit leer je</p>
       <div class="masfig">${MASSAGE[1].fig}</div>
       <div class="msgs">${MASSAGE.map((m, i) => `<div class="msg"><strong>${i + 1}. ${m.t}</strong></div>`).join("")}</div>
-      <p>De mini hoofdmassage is voor rustleden. Ben je klant van de salon? Vraag dan naar je kerstcode, daarmee krijg je hem gratis.</p>
+      <p>De mini hoofdmassage is voor rustleden.</p>
       <button class="btn" data-open-join type="button">Word rustlid</button>`;
     body.querySelector("[data-open-join]").addEventListener("click", () => go("lid"));
     return;
